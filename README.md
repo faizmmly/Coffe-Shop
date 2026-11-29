@@ -72,7 +72,9 @@ Aplikasi ini mengusung arsitektur **Hybrid Resilient Mode**:
 │  • WhatsApp Click-to-Chat     │                               │  • menu_items                 │
 └───────────────────────────────┘                               │  • orders & order_items       │
                                                                 └───────────────────────────────┘
+```
 
+---
 
 ## 📁 Struktur Direktori Lengkap
 
@@ -112,3 +114,169 @@ Kopi-Senja/
     ├── schema.sql                  # Skema DDL 4 tabel MySQL & seed data 12 menu awal
     ├── server.js                   # Entry point server Express & endpoint REST API (/api/menu, /orders, /profile, /admin)
     └── .env                        # Konfigurasi environment lokal (PORT, DB_HOST, DB_USER, DB_NAME, ADMIN_PIN)
+```
+
+---
+
+## 🗄️ Skema Database (MySQL)
+
+Database `kopi_kenangan` terdiri dari **4 tabel relasional** yang didefinisikan di `server/schema.sql`:
+
+1. **`customers`** — Menyimpan profil pelanggan (`id`, `name`, `email` [UNIQUE], `default_note`, `created_at`, `updated_at`).
+2. **`menu_items`** — Menyimpan katalog produk (`id` [PK], `name`, `category`, `price`, `rating`, `popular`, `best_selling`, `image`, `description`).
+3. **`orders`** — Menyimpan header transaksi pesanan (`id` [PK, misal `KK-903708`], `customer_name`, `customer_email`, `note`, `subtotal`, `discount`, `total`, `status`, `created_at`).
+4. **`order_items`** — Menyimpan detail item per transaksi dengan relasi *Foreign Key* `ON DELETE CASCADE` ke tabel `orders` (`id`, `order_id`, `menu_id`, `menu_name`, `price`, `qty`).
+
+---
+
+## 🛠️ Teknologi & Dependensi
+
+| Layer | Teknologi | Keterangan |
+| :--- | :--- | :--- |
+| **Frontend Core** | HTML5, CSS3, Vanilla JS (ES6+) | Tanpa *framework*, ringan, dan *zero build-step* |
+| **UI & Styling** | Google Fonts (*Playfair Display* & *Poppins*), Feather Icons, Typed.js | Palet warna *espresso*, *latte*, *cream*, dan *sand* |
+| **Backend Runtime** | Node.js & Express.js (`^4.19.2`) | Arsitektur RESTful API modular |
+| **Database Driver** | `mysql2/promise` (`^3.11.0`) | Mendukung *connection pooling* dan transaksi ACID (`beginTransaction`) |
+| **Utilities** | `cors` (`^2.8.5`), `dotenv` (`^16.4.5`) | Konfigurasi environment dan izin akses lintas-origin |
+
+---
+
+## 🚀 Panduan Instalasi & Menjalankan Proyek
+
+### Prasyarat
+* **Node.js** versi 18 atau lebih baru
+* **MySQL Server** (XAMPP, Laragon, Docker, atau MySQL Standalone)
+* **VS Code** dengan ekstensi **Live Server** (atau web server statis lainnya)
+
+### Langkah 1: Clone Repositori
+```bash
+git clone https://github.com/faizmmly/Kopi-Senja.git
+cd Kopi-Senja
+```
+
+### Langkah 2: Setup Database MySQL
+1. Buka client MySQL pilihanmu (**DBeaver**, **phpMyAdmin**, atau terminal MySQL).
+2. Jalankan seluruh isi script **`server/schema.sql`** untuk membuat database `kopi_kenangan`, seluruh tabel relasional, serta mengisi 12 data menu awal.
+
+### Langkah 3: Konfigurasi & Jalankan Backend Node.js
+1. Masuk ke folder `server` dan instal dependensi:
+   ```bash
+   cd server
+   npm install
+   ```
+2. Buat file `.env` di dalam folder `server/` dan sesuaikan dengan konfigurasi MySQL lokalmu:
+   ```env
+   PORT=3000
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=
+   DB_NAME=kopi_kenangan
+   ADMIN_PIN=1234
+   ```
+3. Jalankan server API:
+   ```bash
+   npm start
+   ```
+   Jika berhasil, terminal akan menampilkan:
+   `Server Kopi Kenangan berjalan di http://localhost:3000`
+
+### Langkah 4: Jalankan Frontend
+1. Kembali ke root folder proyek, klik kanan pada **`index.html`**, lalu pilih **Open with Live Server**.
+2. Akses aplikasi melalui browser di `[http://127.0.0.1:5500/index.html#/home](http://127.0.0.1:5500/index.html#/home)`.
+
+---
+
+## 🔌 Dokumentasi Endpoint REST API
+
+### 1. Katalog Menu (`/api/menu`)
+* **`GET /api/menu`** — Mengambil seluruh daftar menu dari tabel `menu_items`.
+* **`POST /api/menu`** — Menambahkan menu baru ke database *(Admin)*.
+  ```json
+  {
+    "name": "Matcha Latte",
+    "category": "Tea",
+    "price": 26000,
+    "image": "img/menu/matcha.jpg",
+    "desc": "Matcha Jepang dengan susu segar.",
+    "popular": true,
+    "best": false
+  }
+  ```
+* **`PUT /api/menu/:id`** — Memperbarui informasi harga, kategori, atau status menu *(Admin)*.
+* **`DELETE /api/menu/:id`** — Menghapus menu berdasarkan `id` *(Admin)*.
+
+### 2. Profil Pelanggan (`/api/profile`)
+* **`POST /api/profile`** — Menyimpan profil baru atau memperbarui profil yang sudah ada berdasarkan email (`ON DUPLICATE KEY UPDATE`).
+  ```json
+  {
+    "name": "Faiz Muhammad",
+    "email": "faiz@example.com",
+    "note": "Less sugar, es batu sedang"
+  }
+  ```
+
+### 3. Transaksi Pesanan (`/api/orders`)
+* **`GET /api/orders`** — Mengambil 20 pesanan terbaru untuk dashboard kasir, atau memfilter riwayat pelanggan tertentu dengan parameter `?email=faiz@example.com`.
+* **`POST /api/orders`** — Menyimpan transaksi baru ke tabel `orders` dan `order_items` menggunakan transaksi database.
+  ```json
+  {
+    "customer": "Faiz Muhammad",
+    "email": "faiz@example.com",
+    "note": "Less sugar",
+    "items": [
+      { "id": "es-kopi-susu", "name": "Es Kopi Susu", "price": 22000, "qty": 2 }
+    ],
+    "subtotal": 44000,
+    "discount": 8800,
+    "total": 35200
+  }
+  ```
+* **`PATCH /api/orders/:id/status`** — Memperbarui status pesanan *(Admin)*.
+  ```json
+  {
+    "status": "Sedang Dibuat"
+  }
+  ```
+
+### 4. Autentikasi Kasir (`/api/admin/login`)
+* **`POST /api/admin/login`** — Memvalidasi PIN akses dashboard kasir (`#/admin`).
+  ```json
+  {
+    "pin": "1234"
+  }
+  ```
+
+---
+
+## 🧪 Panduan Pengujian Fitur
+
+| Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan |
+| :--- | :--- | :--- |
+| **Promo Voucher** | Masukkan kode `PROMO2025` pada banner promo atau kotak voucher di `#/home` | Muncul notifikasi aktif dan total keranjang otomatis terpotong **20%** |
+| **Checkout & WA** | Tambahkan menu ke keranjang → buka *Cart Drawer* → isi nama & email → klik kirim | Pesanan mendapat kode transaksi `KK-XXXXXX`, tersimpan di `#/orders`, dan membuka tab WhatsApp |
+| **Sesi Akun** | Simpan profil di `#/profile` → cek ikon kanan atas & bottom bar → klik **Keluar Akun** | Ikon berubah menjadi inisial nama; saat logout muncul modal konfirmasi dan sesi dibersihkan |
+| **Portal Kasir** | Buka tautan **Kasir** di footer (`#/admin`) → masukkan PIN `1234` → ubah status pesanan | Status pesanan langsung diperbarui di database MySQL dan terlihat di halaman pelanggan |
+
+---
+
+## 🔧 Troubleshooting
+
+* **Status di `#/orders` masih bertuliskan *"Mode Lokal Browser"*:**
+  Pastikan server Express di folder `server/` sudah dijalankan (`npm start`) di port `3000` dan kredensial MySQL pada file `server/.env` sudah sesuai.
+* **Perubahan CSS/JS tidak langsung muncul di browser:**
+  Lakukan *Hard Reload* menggunakan **`Ctrl + Shift + R`** (Windows/Linux) atau **`Cmd + Shift + R`** (macOS) untuk membersihkan cache Live Server.
+
+---
+
+## 👨‍💻 Pengembang
+
+**Faiz Muhammad Ilham Hariry**
+* Mahasiswa Teknik Informatika — UIN Sunan Gunung Djati Bandung
+* GitHub: [@faizmmly](https://github.com/faizmmly)
+* Portfolio: [faizmuhammadilham.my.id](https://faizmuhammadilham.my.id)
+
+---
+
+<div align="center">
+  <sub>Dibuat dengan ☕ dan semangat Full-Stack Development — © 2026 Kopi Kenangan</sub>
+</div>
