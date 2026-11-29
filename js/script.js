@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KOPI KENANGAN — TAHAP 4: FULL-STACK NODE.JS API + SISTEM AKUN PROFIL
+   KOPI KENANGAN — TAHAP 5: FULL-STACK SPA + DASHBOARD KASIR (#/admin)
    ========================================================================== */
 
 const API_BASE = 'http://localhost:3000/api';
@@ -58,6 +58,8 @@ const state = {
   profile: savedProf && savedProf.name ? savedProf : null,
   promo: JSON.parse(localStorage.getItem(KEYS.PROMO)) || false,
   serverOnline: false,
+  adminAuth: sessionStorage.getItem('kk_admin_auth') === 'true',
+  adminOrders: [],
   cat: 'All',
   search: '',
   sort: 'popular'
@@ -145,7 +147,7 @@ async function fetchMenu() {
   } catch {
     state.serverOnline = false;
     try {
-      const resLocal = await fetch(`menu.json?v=${Date.now()}`); // anti-cache
+      const resLocal = await fetch(`menu.json?v=${Date.now()}`);
       const data = await resLocal.json();
       rawList = Array.isArray(data) ? data : (data.menu || data.items || []);
     } catch {
@@ -185,17 +187,24 @@ async function syncOrdersFromServer() {
 }
 
 // ==========================================================================
-// 2. SINKRONISASI IKON PROFIL DI NAVBAR & BOTTOM NAV
+// 2. SINKRONISASI IKON PROFIL DI NAVBAR
 // ==========================================================================
 function syncProfileBadge() {
   const navBtn = document.getElementById('nav-profile-btn');
-  if (!navBtn) return;
+  const bnIcon = document.getElementById('bn-profile-icon');
 
   if (state.profile && state.profile.name) {
     const initial = state.profile.name.trim().charAt(0).toUpperCase();
-    navBtn.innerHTML = `<span class="nav-avatar-pill" title="${state.profile.name}">${initial}</span>`;
+
+    if (navBtn) {
+      navBtn.innerHTML = `<span class="nav-avatar-pill" title="${state.profile.name}">${initial}</span>`;
+    }
+    if (bnIcon) {
+      bnIcon.innerHTML = `<span class="bn-avatar-pill">${initial}</span>`;
+    }
   } else {
-    navBtn.innerHTML = `<i data-feather="user"></i>`;
+    if (navBtn) navBtn.innerHTML = `<i data-feather="user"></i>`;
+    if (bnIcon) bnIcon.innerHTML = `<i data-feather="user"></i>`;
     if (window.feather) feather.replace();
   }
 }
@@ -356,7 +365,7 @@ function cardHTML(m) {
 }
 
 // ==========================================================================
-// 5. 5 HALAMAN SPA
+// 5. HALAMAN SPA (#/home, #/menu, #/orders, #/favorites, #/profile, #/admin)
 // ==========================================================================
 function greetingText() {
   const h = new Date().getHours();
@@ -617,7 +626,6 @@ function pageFavorites() {
 }
 
 function pageProfile() {
-  // JIKA SUDAH MENYIMPAN PROFIL -> TAMPILKAN KARTU AKUN AKTIF + TOMBOL KELUAR AKUN
   if (state.profile && state.profile.name) {
     const initial = state.profile.name.trim().charAt(0).toUpperCase();
     return `
@@ -650,7 +658,6 @@ function pageProfile() {
     `;
   }
 
-  // JIKA BELUM ADA PROFIL -> TAMPILKAN FORM KOSONG UNTUK MEMBUAT / MASUK PROFIL
   return `
     <section class="contact spa-top-space">
       <h2><span>Profil</span> Saya</h2>
@@ -685,7 +692,138 @@ function pageProfile() {
 }
 
 // ==========================================================================
-// 6. AKSI INTERAKTIF VIEW & PROFIL
+// 6. DASHBOARD KASIR / ADMIN (#/admin) — TAHAP 5
+// ==========================================================================
+function pageAdmin() {
+  if (!state.adminAuth) {
+    return `
+      <section class="contact spa-top-space">
+        <h2><span>Portal</span> Kasir</h2>
+        <p>Masukkan PIN Kasir untuk mengelola pesanan masuk dan katalog menu.</p>
+        <div class="row" style="max-width: 420px;">
+          <form onsubmit="handleAdminLogin(event)" style="width:100%;">
+            <div class="input-group">
+              <i data-feather="lock"></i>
+              <input type="password" id="admin-pin-input" placeholder="PIN Kasir (Default: 1234)" required />
+            </div>
+            <div class="button-group">
+              <button type="submit" class="btn" style="width:100%;">Masuk Dashboard</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    `;
+  }
+
+  const orderList = state.adminOrders.length > 0 ? state.adminOrders : state.orders;
+  const totalOmzet = orderList
+    .filter(o => o.status !== 'Dibatalkan')
+    .reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+  return `
+    <section class="orders spa-top-space" style="padding-bottom: 5rem;">
+      <h2><span>Dashboard</span> Kasir</h2>
+      <p class="orders-sub">
+        ${state.serverOnline ? 'Terhubung ke MySQL Server ✓' : 'Mode Lokal (Nyalakan server Node.js untuk sinkronisasi penuh)'}
+        • <button type="button" class="link-btn" onclick="logoutAdmin()">Keluar Kasir</button>
+      </p>
+
+      <!-- Ringkasan Harian -->
+      <div class="stats" style="background: transparent; padding-bottom: 1.5rem;">
+        <div class="stat-box">
+          <h3>${orderList.length}</h3>
+          <p>Total Pesanan</p>
+        </div>
+        <div class="stat-box">
+          <h3>${rp(totalOmzet)}</h3>
+          <p>Total Omzet</p>
+        </div>
+        <div class="stat-box">
+          <h3>${state.menu.length}</h3>
+          <p>Varian Menu</p>
+        </div>
+      </div>
+
+      <!-- 1. ANTRIAN PESANAN MASUK -->
+      <div class="menu-wrap">
+        <div class="block-head">
+          <h3>Pesanan Masuk</h3>
+          <button type="button" class="btn-ghost" onclick="loadAdminOrders(true)">Refresh</button>
+        </div>
+
+        ${orderList.length === 0 ? `
+          <div class="spa-empty-card"><p>Belum ada pesanan masuk.</p></div>
+        ` : `
+          <div class="orders-list">
+            ${orderList.map(o => `
+              <div class="order-card">
+                <div class="oc-head">
+                  <strong>${o.id || 'LOKAL'} • ${o.customer}</strong>
+                  <span class="oc-total">${rp(o.total)}</span>
+                </div>
+                <small style="color:var(--muted);">${o.date}</small>
+                <ul class="oc-items">
+                  ${o.items.map(i => `<li>${i.qty}x ${i.name} — ${rp(i.price * i.qty)}</li>`).join('')}
+                </ul>
+                ${o.note ? `<span class="oc-note">Catatan: ${o.note}</span>` : ''}
+                <div class="admin-status-row">
+                  <label>Status:</label>
+                  <select onchange="updateOrderStatus('${o.id}', this.value)">
+                    ${['Menunggu Konfirmasi', 'Sedang Dibuat', 'Siap Diambil', 'Selesai', 'Dibatalkan'].map(st => `
+                      <option value="${st}" ${(o.status || 'Menunggu Konfirmasi') === st ? 'selected' : ''}>${st}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+
+        <!-- 2. TAMBAH MENU BARU -->
+        <div class="block-head" style="margin-top: 3rem;">
+          <h3>Tambah Menu Baru</h3>
+        </div>
+        <form class="admin-add-form" onsubmit="handleAddMenu(event)">
+          <input type="text" id="new-m-name" placeholder="Nama Menu (misal: Matcha Latte)" required />
+          <select id="new-m-cat">
+            <option value="Hot Coffee">Hot Coffee</option>
+            <option value="Iced Coffee">Iced Coffee</option>
+            <option value="Frappuccino">Frappuccino</option>
+            <option value="Tea">Tea</option>
+            <option value="Desserts">Desserts</option>
+          </select>
+          <input type="number" id="new-m-price" placeholder="Harga (misal: 26000)" min="1000" required />
+          <input type="text" id="new-m-img" placeholder="Path gambar (img/menu/...)" value="img/menu/matcha.jpg" />
+          <input type="text" id="new-m-desc" placeholder="Deskripsi singkat menu" required />
+          <label class="admin-check"><input type="checkbox" id="new-m-pop" /> Popular</label>
+          <label class="admin-check"><input type="checkbox" id="new-m-best" /> Best Selling</label>
+          <button type="submit" class="btn">Simpan Menu</button>
+        </form>
+
+        <!-- 3. KELOLA DAFTAR MENU -->
+        <div class="block-head" style="margin-top: 2.5rem;">
+          <h3>Kelola Daftar Menu (${state.menu.length})</h3>
+        </div>
+        <div class="best-list">
+          ${state.menu.map(m => `
+            <div class="best-item">
+              <img src="${m.image}" alt="${m.name}" onerror="this.outerHTML='<div class=\\'ph\\'>☕</div>'" />
+              <div class="info">
+                <h4>${m.name} <small style="color:var(--muted);font-weight:400;">(${m.category})</small></h4>
+                <span class="rating">${m.rating} • ${m.popular ? 'Popular' : ''} ${m.best ? '• Best' : ''}</span>
+              </div>
+              <span class="price">${rp(m.price)}</span>
+              <button type="button" class="btn-ghost btn-logout" onclick="handleDeleteMenu('${m.id}', '${m.name}')">Hapus</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+// ==========================================================================
+// 7. AKSI INTERAKTIF VIEW, PROFIL & ADMIN
 // ==========================================================================
 function jumpCategory(cat) {
   state.cat = cat;
@@ -745,7 +883,6 @@ async function saveProfileForm(e) {
 
   if (!name || !email) return;
 
-  // Simpan ke backend Node.js jika aktif
   if (state.serverOnline) {
     try {
       await fetch(`${API_BASE}/profile`, {
@@ -759,7 +896,7 @@ async function saveProfileForm(e) {
   }
 
   state.profile = { name, email, note };
-  form.reset(); // Kosongkan input setelah simpan
+  form.reset();
   save();
   syncProfileBadge();
   await syncOrdersFromServer();
@@ -791,10 +928,147 @@ async function logoutProfile() {
   toast('Berhasil keluar dari akun');
 }
 
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const pin = document.getElementById('admin-pin-input').value.trim();
+
+  if (state.serverOnline) {
+    try {
+      const res = await fetch(`${API_BASE}/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin })
+      });
+      if (!res.ok) {
+        toast('PIN Kasir salah!');
+        return;
+      }
+    } catch {
+      if (pin !== '1234') return toast('PIN Kasir salah!');
+    }
+  } else if (pin !== '1234') {
+    toast('PIN Kasir salah! (Default: 1234)');
+    return;
+  }
+
+  state.adminAuth = true;
+  sessionStorage.setItem('kk_admin_auth', 'true');
+  await loadAdminOrders();
+  renderRoute(true);
+  toast('Selamat datang di Dashboard Kasir ☕');
+}
+
+function logoutAdmin() {
+  state.adminAuth = false;
+  sessionStorage.removeItem('kk_admin_auth');
+  renderRoute(true);
+  toast('Keluar dari mode Kasir');
+}
+
+async function loadAdminOrders(notify = false) {
+  if (!state.serverOnline) return;
+  try {
+    const res = await fetch(`${API_BASE}/orders`);
+    if (res.ok) {
+      state.adminOrders = await res.json();
+      if (currentRoute() === '/admin') renderRoute(false);
+      if (notify) toast('Data pesanan diperbarui');
+    }
+  } catch {
+    // Abaikan jika offline
+  }
+}
+
+async function updateOrderStatus(orderId, newStatus) {
+  if (state.serverOnline && orderId) {
+    try {
+      await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+    } catch {
+      // Fallback lokal
+    }
+  }
+
+  const targetAdmin = state.adminOrders.find(o => o.id === orderId);
+  if (targetAdmin) targetAdmin.status = newStatus;
+  const targetLocal = state.orders.find(o => o.id === orderId);
+  if (targetLocal) {
+    targetLocal.status = newStatus;
+    save();
+  }
+  toast(`Status ${orderId} diubah ke "${newStatus}"`);
+}
+
+async function handleAddMenu(e) {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById('new-m-name').value.trim(),
+    category: document.getElementById('new-m-cat').value,
+    price: Number(document.getElementById('new-m-price').value),
+    image: document.getElementById('new-m-img').value.trim() || 'img/header-bg.jpg',
+    desc: document.getElementById('new-m-desc').value.trim(),
+    popular: document.getElementById('new-m-pop').checked,
+    best: document.getElementById('new-m-best').checked
+  };
+
+  if (state.serverOnline) {
+    try {
+      const res = await fetch(`${API_BASE}/menu`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Gagal menambah menu ke DB');
+      await fetchMenu();
+    } catch (err) {
+      toast(err.message);
+      return;
+    }
+  } else {
+    state.menu.push({
+      id: payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      rating: 4.8,
+      ...payload
+    });
+  }
+
+  e.target.reset();
+  renderRoute(false);
+  toast(`Menu "${payload.name}" berhasil ditambahkan!`);
+}
+
+async function handleDeleteMenu(id, name) {
+  const ok = await showConfirm({
+    title: `Hapus ${name}?`,
+    message: 'Menu ini akan dihapus dari katalog pelanggan.',
+    okText: 'Hapus Menu',
+    danger: true
+  });
+  if (!ok) return;
+
+  if (state.serverOnline) {
+    try {
+      await fetch(`${API_BASE}/menu/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await fetchMenu();
+    } catch {
+      toast('Gagal menghapus menu di server');
+      return;
+    }
+  } else {
+    state.menu = state.menu.filter(m => m.id !== id);
+  }
+
+  renderRoute(false);
+  toast(`Menu "${name}" dihapus`);
+}
+
 // ==========================================================================
-// 7. ROUTER & TRANSISI HALAMAN
+// 8. ROUTER & TRANSISI HALAMAN
 // ==========================================================================
-const ROUTES = ['/home', '/menu', '/orders', '/favorites', '/profile'];
+const ROUTES = ['/home', '/menu', '/orders', '/favorites', '/profile', '/admin'];
 
 function currentRoute() {
   const r = window.location.hash.replace('#', '');
@@ -871,6 +1145,7 @@ function renderRoute(animate = true) {
   else if (route === '/orders') html = pageOrders();
   else if (route === '/favorites') html = pageFavorites();
   else if (route === '/profile') html = pageProfile();
+  else if (route === '/admin') html = pageAdmin();
   else html = pageHome();
 
   if (animate) {
@@ -884,12 +1159,13 @@ function renderRoute(animate = true) {
   }
 
   if (route === '/home') initHomeFeatures();
+  if (route === '/admin' && state.adminAuth) loadAdminOrders();
   if (window.feather) feather.replace();
   syncProfileBadge();
 }
 
 // ==========================================================================
-// 8. CUACA BANDUNG & INIT APP
+// 9. CUACA BANDUNG & INIT APP
 // ==========================================================================
 async function initWeather() {
   const el = document.getElementById('weather-widget');
@@ -976,7 +1252,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       status: 'Tersimpan Lokal'
     };
 
-    // Kirim ke server Node.js jika online
     if (state.serverOnline) {
       try {
         const res = await fetch(`${API_BASE}/orders`, {
@@ -1000,7 +1275,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     state.orders.unshift(savedOrder);
 
-    // Otomatis simpan profil jika belum ada
     if (!state.profile) {
       state.profile = { name: customer, email, note };
       syncProfileBadge();

@@ -57,7 +57,12 @@
           <i data-feather="shopping-cart"></i>
           <span class="nav-cart-badge" id="nav-cart-badge" hidden>0</span>
         </a>
-        <a href="#/profile" aria-label="Profil saya"><i data-feather="user"></i></a>
+        <a href="#/profile" id="nav-profile-btn" class="nav-profile-btn" aria-label="Profil saya">
+          <i data-feather="user"></i>
+        </a>
+        <a href="#/admin" data-route="/admin" class="nav-admin-btn" title="Portal Kasir / Admin" aria-label="Portal Kasir">
+          <i data-feather="shield"></i>
+        </a>
       </div>
 
       <div class="search-form" id="search-form">
@@ -131,6 +136,7 @@
         <a href="#/orders">Riwayat</a>
         <a href="#/favorites">Favorit</a>
         <a href="#/profile">Profil</a>
+        <a href="#/admin">Kasir</a>
       </div>
 
       <div class="creadit">
@@ -180,8 +186,11 @@
         <i data-feather="heart"></i>
         <span>Favorites</span>
       </a>
-      <a href="#/profile" id="nav-profile-btn" class="nav-profile-btn" aria-label="Profil Saya">
-        <i data-feather="user"></i>
+      <a href="#/profile" data-route="/profile" class="bn-item">
+        <span class="bn-icon-wrap" id="bn-profile-icon">
+          <i data-feather="user"></i>
+        </span>
+        <span>Profil</span>
       </a>
     </nav>
 
