@@ -1,36 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kopi Kenangan - kopi dengan cita rasa khas dan tempat yang nyaman di Dago, Bandung." />
     <title>Kopi Kenangan</title>
 
-    <!--Fonts-->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,300;0,400;0,700&display=swap"
-      rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,300;0,400;0,600;0,700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
 
-    <!-- Playfair Display for Elegant Headings -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <!-- AOS -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
 
-    <!-- AOS Library -->
-    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
-
-    <!--Feather icon-->
+    <!-- Feather icons -->
     <script src="https://unpkg.com/feather-icons"></script>
 
-    <!--My Style-->
+    <!-- My Style -->
     <link rel="stylesheet" href="css/style.css" />
 
-    <!-- Animated Counter Interaktif -->
+    <!-- Animated Counter -->
     <script src="js/counter.js" defer></script>
   </head>
+
   <body>
     <!-- WhatsApp Live Chat Floating Button -->
     <div id="wa-chat-float" class="wa-float">
-      <div class="wa-bubble" id="wa-bubble">Ada yang ingin ditanyakan? Chat kami di WhatsApp!</div>
+      <div class="wa-bubble" id="wa-bubble">
+        Ada yang ingin ditanyakan? Chat kami di WhatsApp!
+        <button type="button" class="wa-close" aria-label="Tutup">×</button>
+      </div>
       <a href="https://wa.me/6281382770650?text=Halo%20Admin!%20Saya%20ingin%20bertanya." target="_blank" rel="noopener" aria-label="Chat WhatsApp">
         <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="22" cy="22" r="22" fill="#25D366"/>
@@ -38,300 +38,183 @@
         </svg>
       </a>
     </div>
-  
-    <!--Navbar start-->
+
+    <!-- Navbar start -->
     <nav class="navbar">
-      <a href="#" class="navbar-logo">Kopi<span>Kenangan</span>.</a>
+      <a href="#/home" class="navbar-logo">Kopi<span>Kenangan</span>.</a>
 
       <div class="navbar-nav">
-        <a href="#home">Home</a>
-        <a href="#about">Tentang kami</a>
-        <a href="#menu">Menu</a>
-        <a href="#contact">Kontak</a>
+        <a href="#/home" data-route="/home">Home</a>
+        <a href="#/menu" data-route="/menu">Menu</a>
+        <a href="#/orders" data-route="/orders">Orders</a>
+        <a href="#/favorites" data-route="/favorites">Favorites</a>
+        <a href="#/profile" data-route="/profile">Profile</a>
       </div>
 
       <div class="navbar-extra">
-        <a href="#" id="search-button"><i data-feather="search"></i></a>
-        <a href="#" id="shopping-cart-button"><i data-feather="shopping-cart"></i></a>
-        <a href="#" id="hamburger-menu"><i data-feather="menu"></i></a>
+        <a href="#/menu" id="search-button" aria-label="Cari menu"><i data-feather="search"></i></a>
+        <a href="#/orders" id="shopping-cart-button" class="nav-cart-wrap" aria-label="Lihat pesanan">
+          <i data-feather="shopping-cart"></i>
+          <span class="nav-cart-badge" id="nav-cart-badge" hidden>0</span>
+        </a>
+        <a href="#/profile" aria-label="Profil saya"><i data-feather="user"></i></a>
       </div>
 
       <div class="search-form" id="search-form">
-        <input type="search" id="search-input" placeholder="Cari kopi...">
+        <input type="search" id="search-input" placeholder="Cari kopi..." />
         <label for="search-input"><i data-feather="search"></i></label>
-    </div>
+      </div>
     </nav>
-    <!--Navbar end-->
+    <!-- Navbar end -->
 
-    <!--Hero Section Start-->
-    <section class="hero" id="Home">
-      <div class="parallax-bg" id="parallax-bg" style="background-image: url(/img/header-bg.jpg);"></div>
-      <div class="content" style="position:relative;z-index:2;">
-        <h1>Mari nikmati secangkir <span class="typing">Kopi.</span></h1>
-        <a href="#contact" class="cta"> Beli Sekarang </a>
+    <!-- SPA VIEWPORT UTAMA -->
+    <main id="app-view" class="spa-view" aria-live="polite"></main>
+
+    <!-- DRAWER KERANJANG & CHECKOUT -->
+    <div class="cart-overlay" id="cart-overlay"></div>
+    <aside class="cart-drawer" id="cart-drawer" aria-label="Keranjang Pesanan">
+      <div class="drawer-head">
+        <h3>Pesanan Anda</h3>
+        <button type="button" id="close-cart-btn" class="drawer-close" aria-label="Tutup">×</button>
       </div>
-    </section>
-    <!--Hero Section End-->
+      <div class="drawer-body">
+        <div class="order-summary" id="order-summary" aria-live="polite"></div>
 
-    <!--About Section start-->
-      <section id="about" class="about">
-        <svg class="wave-separator" viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#fff7ed"/></svg>
-
-        <h2 data-aos="fade-down"><span>Tentang</span> Kami</h2>
-
-        <div class="row">
-          <div class="about-img" data-aos="fade-right" >
-            <img src="img/Tentang-Kami.jpg" alt="Tentang Kami">
+        <form id="form-wa">
+          <div class="input-group">
+            <i data-feather="user"></i>
+            <input type="text" id="nama" placeholder="Nama Anda" autocomplete="name" required />
           </div>
-          <div class="content" data-aos="fade-left" >
-            <h3>Kami menyajikan kopi dengan selera anda</h3>
-            <p><span class="highlight">Kopi Kenangan</span> hadir untuk memberikan pengalaman ngopi terbaik 
-              dengan cita rasa khas dan tempat yang nyaman.</p> 
-            <p>Kami percaya bahwa kopi bukan hanya minuman, tapi budaya dan cara hidup.</p>
+          <div class="input-group">
+            <i data-feather="mail"></i>
+            <input type="email" id="email" placeholder="Email Anda" autocomplete="email" required />
           </div>
-        </div>
-      </section>
-    <!--About Section End-->
 
-  <!-- Wave Separator About-Menu -->
-  <svg class="wave-separator" viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,30 C360,0 1080,60 1440,30 L1440,60 L0,60 Z" fill="#f3e7d9"/></svg>
+          <div class="voucher">
+            <input type="text" id="voucher-input" placeholder="Punya kode voucher?" aria-label="Kode voucher" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="voucher-btn">Pakai</button>
+          </div>
 
-    <!--Stats Section Start-->
-        <div class="stats" data-aos="zoom-in-up">
-      <div class="stat-box">
-        <h3><span class="count" data-count="100">0</span>+</h3>
-        <p>Pelanggan Mingguan</p>
+          <div class="note">
+            <label for="catatan">Catatan</label>
+            <textarea id="catatan" rows="2" placeholder="Contoh: less sugar, tanpa es"></textarea>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn" style="width:100%;">Kirim Pesanan</button>
+          </div>
+        </form>
       </div>
-      <div class="stat-box">
-        <h3><span class="count" data-count="3">0</span></h3>
-        <p>Cabang</p>
+    </aside>
+
+    <!-- Footer Start -->
+    <footer>
+      <div class="newsletter-content">
+        <h3>Klaim kode voucher rahasia!</h3>
+        <p>Punya kode promo? Masukkan di sini untuk aktivasi diskon instan!</p>
+        <form id="newsletter-form" class="newsletter-form">
+          <input type="text" id="news-kode" placeholder="Masukkan kode (Contoh : KOPIASIK)" aria-label="Kode promo" required />
+          <button type="submit" class="btn-subscribe">AKTIFKAN</button>
+        </form>
+        <p class="newsletter-hint">*Petunjuk: Coba masukkan kode <strong>PROMO2025</strong></p>
       </div>
-    </div>
-    <!--Stats Section End-->
-
-    <!--Menu Section Start-->
-    <section id="menu" class="menu">
-
-      <h2><span>Menu</span> Kami</h2>
-      <p>Hallo pecinta kopi, silahkan pilih menu yang sudah tersedia sesuai dengan selera anda.</p>
-      <div style="text-align:center; margin: 2rem 0;">
-        <input type="text" id="menu-search" placeholder="Cari menu..." style="padding:0.7rem 1.2rem; border-radius:0.5rem; border:1px solid #ccc; width: 80%; max-width: 350px; font-size:1rem;">
-      </div>
-
-        <div class="row">
-          <div class="menu-card">
-          <div class="menu-inner">
-          <div class="menu-front">
-            <img src="img/menu/matcha.jpg" alt="Matcha" class="menu-card-img">
-            <h3 class="menu-card-title">- Matcha -</h3>
-            <p class="menu-card-price">IDR 20.000</p>
-          </div>
-          <div class="menu-back">
-             <p>Matcha pilihan anda ketika mood sedang tidak baik-baik saja.</p>
-             <a href="#contact"><button class="ripple-btn">Pesan Sekarang</button></a>
-            </div>
-          </div>
-        </div>
-
-          <div class="menu-card">
-          <div class="menu-inner">
-          <div class="menu-front">
-            <img src="img/menu/americano.jpg" alt="americano" class="menu-card-img">
-            <h3 class="menu-card-title">- Americano -</h3>
-            <p class="menu-card-price">IDR 25.000</p>
-            </div>
-            <div class="menu-back">
-              <p>Americano sangat nikmat ketika saat cuaca dingin.</p>
-              <a href="#contact"><button class="ripple-btn">Pesan Sekarang</button></a>
-            </div>
-          </div>
-        </div>
-          <div class="menu-card">
-          <div class="menu-inner">
-          <div class="menu-front">
-            <img src="img/menu/espresso.jpg" alt="americano" class="menu-card-img">
-            <h3 class="menu-card-title">- Espresso -</h3>
-            <p class="menu-card-price">IDR 25.000</p>
-            </div>
-            <div class="menu-back">
-              <p>Espresso sangat nikmat ketika sedang melaksanakan tugas.</p>
-              <a href="#contact"><button class="ripple-btn">Pesan Sekarang</button></a>
-            </div>
-          </div>
-        </div>
-          <div class="menu-card">
-          <div class="menu-inner">
-          <div class="menu-front">
-            <img src="img/menu/cappucino.jpg" alt="americano" class="menu-card-img">
-            <h3 class="menu-card-title">- Cappuccino -</h3>
-            <p class="menu-card-price">IDR 25.000</p>
-            </div>
-            <div class="menu-back">
-              <p>Cappuccino aroma yang wangi sangat nikmat untuk diminum saat dingin.</p>
-              <a href="#contact"><button class="ripple-btn">Pesan Sekarang</button></a>
-            </div>
-          </div>
-        </div>
-    </section>
-    <!--Menu Section End-->
-
-  <!-- Wave Separator Menu-Contact -->
-  <svg class="wave-separator" viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#fff7ed"/></svg>
-
-    <!-- Contact Section Start-->
-     <section id="contact" class="contact">
-      <h2><span>Kontak</span> Kami</h2>
-      <p>Silahkan kontak kami untuk pemesanan menu yang sudah tersedia!</p>
-
-        <div class="row">
-          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15844.547128358852!2d107.60609677484501!3d-6.874210086379872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e6e377527b53%3A0x169893af9fabeb!2sDago%2C%20Kecamatan%20Coblong%2C%20Kota%20Bandung%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1751776238468!5m2!1sid!2sid" 
-          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="maps"></iframe>
-
-          <form id="form-wa">
-            <div class="input-group">
-              <i data-feather="user"></i>
-              <input type="text" id="nama" placeholder="Nama Anda" required>
-            </div>
-            <div class="input-group">
-              <i data-feather="mail"></i>
-              <input type="email" id="email" placeholder="Email Anda" required>
-            </div>
-            
-            <!--Produk Selection-->
-              <div class="product-selection">
-                <h3>Pilih Menu</h3>
-                <label>
-                  <input type="checkbox" class="menu-checkbox" name="produk[]" value="Americano" data-harga="25000">
-                  Americano
-                  <input type="number" class="menu-qty" name="qty[Americano]" min="1" max="10" placeholder="0" disabled>
-                  <span class="harga-menu" style="font-size:0.95rem;color:#c09468;margin-left:0.7em;">Rp25.000</span>
-                </label>
-                <label>
-                  <input type="checkbox" class="menu-checkbox" name="produk[]" value="Matcha" data-harga="20000">
-                  Matcha
-                  <input type="number" class="menu-qty" name="qty[Matcha]" min="1" max="10" placeholder="0" disabled>
-                  <span class="harga-menu" style="font-size:0.95rem;color:#c09468;margin-left:0.7em;">Rp20.000</span>
-                </label>
-                <label>
-                  <input type="checkbox" class="menu-checkbox" name="produk[]" value="Espresso" data-harga="25000">
-                  Espresso
-                  <input type="number" class="menu-qty" name="qty[Espresso]" min="1" max="10" placeholder="0" disabled>
-                  <span class="harga-menu" style="font-size:0.95rem;color:#c09468;margin-left:0.7em;">Rp25.000</span>
-                </label>
-                <label>
-                  <input type="checkbox" class="menu-checkbox" name="produk[]" value="Cappuccino" data-harga="25000">
-                  Cappuccino
-                  <input type="number" class="menu-qty" name="qty[Cappuccino]" min="1" max="10" placeholder="0" disabled>
-                  <span class="harga-menu" style="font-size:0.95rem;color:#c09468;margin-left:0.7em;">Rp25.000</span>
-                </label>
-              </div>
-              
-              <div class="total-harga-container">
-                <strong>Total: <span id="total-harga">Rp0</span></strong>
-              </div>
-
-            <div class="note">
-              <label for="catatan">Catatan : </label>
-              <textarea  id="catatan" placeholder="Catatan : " ></textarea>
-            </div>
-
-            <div class="button-group">
-          <button type="submit" class="btn">Kirim Pesan</button>
-        </div>
-          </form>
-
-        </div>
-     </section>
-    <!-- Contact Section End-->
-
-    <!-- Footer Start-->
-     <footer>
-    <div class="newsletter-content">
-      <h3>Klaim kode voucher rahasia!</h3>
-      <p>Punya kode promo? Masukkan di sini untuk aktivasi diskon instant!</p>
-      <form id="newsletter-form" class="newsletter-form">
-        <input type="text" id="news-kode" placeholder="Masukkan kode (Contoh : KOPIASIK)" required>
-        <button type="submit" class="btn-subscribe">AFTIFKAN</button>
-      </form>
-      <p style="font-size: 0.8rem; margin-top: 1rem; color: #888;">*Petunjuk: Coba masukkan kode <strong>PROMO2025</strong></p>
-    </div>
-
 
       <div class="socials">
-        <a href="#"><i data-feather="instagram"></i></a>
-        <a href="#"><i data-feather="twitter"></i></a>
-        <a href="#"><i data-feather="facebook"></i></a>
+        <a href="#" aria-label="Instagram"><i data-feather="instagram"></i></a>
+        <a href="#" aria-label="Twitter"><i data-feather="twitter"></i></a>
+        <a href="#" aria-label="Facebook"><i data-feather="facebook"></i></a>
       </div>
 
-        <div class="links">
-          <a href="#Home">Home</a>
-          <a href="#about">Tentang Kami</a>
-          <a href="#menu">Menu</a>
-          <a href="#contact">Kontak</a>
-        </div>
+      <div class="links">
+        <a href="#/home">Home</a>
+        <a href="#/menu">Menu</a>
+        <a href="#/orders">Riwayat</a>
+        <a href="#/favorites">Favorit</a>
+        <a href="#/profile">Profil</a>
+      </div>
 
-        <div class="creadit">
-          <p>Created by <a href="">Faiz Muhammad Ilham</a>. | &copy; 2025.</p>
-        </div>
-     </footer>
-    <!-- Footer End-->
+      <div class="creadit">
+        <p>Created by <a href="#/home">Faiz Muhammad Ilham</a>. | &copy; 2025.</p>
+      </div>
+    </footer>
+    <!-- Footer End -->
 
-<!-- Weather Widget Start -->
-<div id="weather-widget" class="weather-bottom-right" style="z-index:9999;background:#fff7ed;color:#5a3c1a;padding:1.1rem 1.7rem;border-radius:1.2rem;box-shadow:0 2px 12px rgba(0,0,0,0.13);font-size:1.1rem;display:flex;align-items:center;gap:1rem;transition:opacity 0.3s;opacity:0.92;">
-  <span style="font-size:1.7rem;">☀️</span>
-  <div>
-    <strong>Bandung</strong><br>
-    Cerah, 28°C
-  </div>
-</div>
-<!-- Weather Widget End -->
+    <!-- Cart bar melayang -->
+    <div class="cart-bar" id="cart-bar" hidden>
+      <span id="cart-info"></span>
+      <button type="button" class="btn" id="cart-bar-open">Lihat Pesanan</button>
+    </div>
 
-<div id="progress-wrap">
-    <svg class="progress-circle" width="100%" height="100%" viewBox="-1 -1 102 102">
+    <!-- Weather Widget -->
+    <div id="weather-widget" class="weather-bottom-right" style="z-index:9998;background:#fff7ed;color:#5a3c1a;padding:1.1rem 1.7rem;border-radius:1.2rem;box-shadow:0 2px 12px rgba(0,0,0,0.13);font-size:1.1rem;display:flex;align-items:center;gap:1rem;">
+      <span style="font-size:1.7rem;">☀️</span>
+      <div>
+        <strong>Bandung</strong><br />
+        Memuat cuaca…
+      </div>
+    </div>
+
+    <!-- Scroll to top -->
+    <div id="progress-wrap">
+      <svg class="progress-circle" width="100%" height="100%" viewBox="-1 -1 102 102">
         <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
-    </svg>
-    <i data-feather="arrow-up"></i>
-</div>
+      </svg>
+      <i data-feather="arrow-up"></i>
+    </div>
 
-    <!--Feather icons-->
-    <script>
-      feather.replace();
-      AOS.init({
-        once: true,
-        duration: 800
-      });
-    </script>
+    <!-- MOBILE BOTTOM NAVIGATION (5 TAB) -->
+    <nav class="bottom-nav" aria-label="Navigasi Bawah HP">
+      <a href="#/home" class="bnav-item" data-route="/home">
+        <i data-feather="home"></i>
+        <span>Home</span>
+      </a>
+      <a href="#/menu" class="bnav-item" data-route="/menu">
+        <i data-feather="coffee"></i>
+        <span>Menu</span>
+      </a>
+      <a href="#/orders" class="bnav-item" data-route="/orders">
+        <i data-feather="shopping-bag"></i>
+        <span>Orders</span>
+      </a>
+      <a href="#/favorites" class="bnav-item" data-route="/favorites">
+        <i data-feather="heart"></i>
+        <span>Favorites</span>
+      </a>
+      <a href="#/profile" id="nav-profile-btn" class="nav-profile-btn" aria-label="Profil Saya">
+        <i data-feather="user"></i>
+      </a>
+    </nav>
 
-    <!-- Notifikasi pesanan berhasil -->
-     <div id="toast-notification" class="toast">
-      <div class="toast-content">
-        <i data-feather="check-circle" class="toast-icon"></i>
-        <div class="message">
-          <span class="text text-1">Berhasil!</span>
-          <span class="text text-1">Pesanan Anda telah diteruskan ke WhatsApp!</span>
+    <!-- Custom Confirm Modal (Pengganti confirm() bawaan browser) -->
+    <div id="confirm-modal" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="confirm-box">
+        <div class="confirm-icon" id="confirm-icon">
+          <i data-feather="alert-circle"></i>
+        </div>
+        <h3 id="confirm-title">Konfirmasi</h3>
+        <p id="confirm-message">Apakah kamu yakin?</p>
+        <div class="confirm-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn-ghost">Batal</button>
+          <button type="button" id="confirm-ok-btn" class="btn btn-danger-solid">Ya, Lanjutkan</button>
         </div>
       </div>
-      <i data-feather="x" class="close-toast"></i>
-      <div class="progress-bar"></div>
-     </div>
+    </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" style="position:fixed;bottom:2.5rem;right:2.5rem;z-index:99999;min-width:220px;max-width:90vw;padding:1.1rem 1.7rem;background:#c09468;color:#fff;border-radius:1.2rem;box-shadow:0 2px 12px rgba(0,0,0,0.13);font-size:1.1rem;display:none;align-items:center;gap:1rem;">
+    <!-- Toast tunggal -->
+    <div id="toast" role="status" aria-live="polite" style="position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);z-index:99999;min-width:220px;max-width:90vw;padding:1rem 1.5rem;background:#c09468;color:#fff;border-radius:1rem;box-shadow:0 2px 12px rgba(0,0,0,0.2);font-size:1rem;display:none;align-items:center;gap:1rem;">
       <span id="toast-msg"></span>
     </div>
-  
 
-  <!--AOS Section-->
+    <!-- Library JS -->
     <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 
     <script>
-    AOS.init();
+      feather.replace();
+      AOS.init({ once: true, duration: 800 });
     </script>
 
-  <!-- JS Section -->
-   <script src="js/script.js"></script>
-
+    <!-- Script utama -->
+    <script src="js/script.js"></script>
   </body>
 </html>

@@ -1,0 +1,14 @@
+[
+  { "id": "cappuccino",        "name": "Cappuccino",        "price": 25000, "cat": "hot",         "rating": 4.5, "popular": true,  "best": false, "img": "img/menu/cappucino.jpg",          "desc": "Aroma wangi, pas diminum saat dingin." },
+  { "id": "americano",         "name": "Americano",         "price": 25000, "cat": "hot",         "rating": 4.4, "popular": false, "best": false, "img": "img/menu/americano.jpg",          "desc": "Nikmat saat cuaca dingin." },
+  { "id": "espresso",          "name": "Espresso",          "price": 25000, "cat": "hot",         "rating": 4.3, "popular": false, "best": false, "img": "img/menu/espresso.jpg",           "desc": "Teman setia saat mengerjakan tugas." },
+  { "id": "caramel-macchiato", "name": "Caramel Macchiato", "price": 32000, "cat": "hot",         "rating": 4.8, "popular": false, "best": true,  "img": "img/menu/caramel-macchiato.png",  "desc": "Espresso, susu, dan saus karamel yang manis." },
+  { "id": "hazelnut-latte",    "name": "Hazelnut Latte",    "price": 30000, "cat": "hot",         "rating": 4.7, "popular": false, "best": true,  "img": "img/menu/hazelnut-latte.png",     "desc": "Latte lembut dengan aroma kacang hazelnut." },
+  { "id": "iced-latte",        "name": "Iced Latte",        "price": 28000, "cat": "iced",        "rating": 4.6, "popular": true,  "best": false, "img": "img/menu/iced-latte.png",         "desc": "Segar, creamy, cocok untuk siang yang panas." },
+  { "id": "es-kopi-susu",      "name": "Es Kopi Susu",      "price": 22000, "cat": "iced",        "rating": 4.7, "popular": true,  "best": true,  "img": "img/menu/es-kopi-susu.png",       "desc": "Kopi susu gula aren, favorit semua orang." },
+  { "id": "mocha-frappuccino", "name": "Mocha Frappuccino", "price": 35000, "cat": "frappuccino", "rating": 4.5, "popular": true,  "best": false, "img": "img/menu/mocha-frappuccino.png",  "desc": "Cokelat dan kopi diblender dingin, ditambah whipped cream." },
+  { "id": "matcha",            "name": "Matcha",            "price": 20000, "cat": "tea",         "rating": 4.5, "popular": true,  "best": false, "img": "img/menu/matcha.jpg",             "desc": "Matcha pilihan saat mood sedang tidak baik-baik saja." },
+  { "id": "lemon-tea",         "name": "Lemon Tea",         "price": 18000, "cat": "tea",         "rating": 4.2, "popular": false, "best": false, "img": "img/menu/lemon-tea.png",          "desc": "Teh segar dengan perasan lemon." },
+  { "id": "tiramisu",          "name": "Tiramisu",          "price": 30000, "cat": "dessert",     "rating": 4.6, "popular": false, "best": false, "img": "img/menu/tiramisu.png",           "desc": "Kue lembut dengan lapisan kopi dan krim mascarpone." },
+  { "id": "croissant",         "name": "Croissant",         "price": 22000, "cat": "dessert",     "rating": 4.4, "popular": false, "best": false, "img": "img/menu/croissant.png",          "desc": "Renyah di luar, lembut di dalam. Teman kopi pagi." }
+]
